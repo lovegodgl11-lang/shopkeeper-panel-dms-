@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en" class=""><head><script>window.livecodes = window.livecodes || {};</script><title>Untitled Project</title><meta name="title" content="Untitled Project"><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0"><link rel="stylesheet" href="./style.css"><script src="https://cdn.jsdelivr.net/npm/es-module-shims@1.10.0/dist/es-module-shims.js" async=""></script><script type="importmap">{
+  "imports": {}
+}</script></head><body>
+
+
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shopkeeper Panel - Dump Money Solution</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.4.4/build/qrcode.min.js"></script>
+    <style>
+        :root {
+            --primary-color: #4f46e5; --primary-hover: #4338ca; --secondary-color: #eef2ff;
+            --text-color: #111827; --text-light: #6b7280; --border-color: #d1d5db;
+            --background-color: #f9fafb; --card-background: #ffffff; --danger-color: #ef4444;
+            --success-color: #22c55e; --font-family: 'Inter', sans-serif; --border-radius: 0.5rem;
+            --box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: var(--font-family); background-color: var(--background-color); color: var(--text-color); display: flex; justify-content: center; align-items: flex-start; min-height: 100vh; padding: 2rem 1rem; }
+        #root { width: 100%; max-width: 1200px; }
+        .container { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; }
+        .page { display: none; width: 100%; }
+        .page.active { display: block; }
+
+        /* Auth */
+        .auth-card { background-color: var(--card-background); border-radius: var(--border-radius); box-shadow: var(--box-shadow); padding: 2.5rem; width: 100%; max-width: 450px; border: 1px solid var(--border-color); margin: 0 auto; }
+        .auth-card h1 { font-size: 1.75rem; font-weight: 700; text-align: center; margin-bottom: 0.5rem; }
+        .auth-card p { text-align: center; color: var(--text-light); margin-bottom: 2rem; }
+        .form-group { margin-bottom: 1.25rem; }
+        .form-group label { display: block; font-weight: 500; margin-bottom: 0.5rem; font-size: 0.875rem; }
+        .form-group input, .form-group textarea { width: 100%; padding: 0.75rem 1rem; border-radius: var(--border-radius); border: 1px solid var(--border-color); font-size: 1rem; font-family: inherit; }
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+        .error-message { color: var(--danger-color); text-align: center; margin-bottom: 1rem; }
+        .link { color: var(--primary-color); cursor: pointer; font-weight: 500; }
+        
+        .btn { padding: 0.875rem 1rem; border: none; border-radius: var(--border-radius); font-size: 1rem; font-weight: 600; cursor: pointer; transition: background-color 0.2s; display: inline-flex; justify-content: center; align-items: center; gap: 0.5rem; }
+        .btn-primary { background-color: var(--primary-color); color: white; }
+        .btn-primary:hover { background-color: var(--primary-hover); }
+        .btn-secondary { background-color: var(--secondary-color); color: var(--primary-color); }
+        .btn-danger { background-color: var(--danger-color); color: white; }
+        .btn:disabled { background-color: #9ca3af; cursor: not-allowed; }
+
+        /* Dashboard */
+        .dashboard-container { width: 100%; }
+        .dashboard-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem; }
+        .dashboard-header h1 { font-size: 2.25rem; }
+        .btn-logout { padding: 0.5rem 1rem; background-color: #f3f4f6; color: var(--text-color); width: auto; border: 1px solid var(--border-color); }
+        .nav-buttons { display: flex; flex-wrap: wrap; gap: 0.5rem; border-bottom: 1px solid var(--border-color); margin-bottom: 2rem;}
+        .nav-buttons .btn { border-radius: 0.5rem 0.5rem 0 0; background-color: transparent; border: 1px solid transparent; border-bottom: none; color: var(--text-light); }
+        .nav-buttons .btn.active { background-color: var(--background-color); border-color: var(--border-color); color: var(--primary-color); border-bottom: 2px solid var(--background-color); }
+        .page-subheader { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+        .page-subheader h2 { font-size: 1.5rem; }
+
+        .card { background-color: var(--card-background); border-radius: var(--border-radius); box-shadow: var(--box-shadow); overflow: hidden; border: 1px solid var(--border-color); }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 1rem; text-align: left; border-bottom: 1px solid var(--border-color); vertical-align: middle; }
+        th { background-color: #f9fafb; font-size: 0.75rem; color: var(--text-light); text-transform: uppercase; }
+        .table-controls { padding: 1rem; display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+        .search-input { padding: 0.6rem 0.8rem; border-radius: var(--border-radius); border: 1px solid var(--border-color); width: 100%; max-width: 350px;}
+
+        /* Modal */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: none; align-items: center; justify-content: center; z-index: 100; padding: 1rem;}
+        .modal-content { background: white; padding: 2rem; border-radius: var(--border-radius); width: 100%; max-width: 600px; }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+        .modal-header h2 { font-size: 1.25rem; }
+        .btn-close { background: none; border: none; font-size: 2rem; cursor: pointer; color: var(--text-light); line-height: 1; }
+        .modal-footer { display: flex; justify-content: flex-end; gap: 1rem; margin-top: 2rem; }
+        #qr-code-canvas { border: 1px solid var(--border-color); display: block; margin: 1rem auto; }
+        
+        @media (max-width: 768px) { body { padding: 1rem; } .dashboard-header { flex-direction: column; align-items: flex-start; } .auth-card { padding: 1.5rem; } }
+    </style>
+
+
+<div id="root">
+    <div class="container">
+        <div id="loading-page" class="page active"><p>Loading...</p></div>
+
+        <div id="login-page" class="page">
+            <div class="auth-card">
+                <h1>Shopkeeper Login</h1><p>Sign in to manage your inventory.</p>
+                <form id="login-form">
+                    <p id="login-error" class="error-message" style="display: none;"></p>
+                    <div class="form-group"><label for="email">Email</label><input type="email" id="email" required=""></div>
+                    <div class="form-group"><label for="password">Password</label><input type="password" id="password" required=""></div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">Sign In</button>
+                </form>
+                <p style="text-align: center; margin-top: 1.5rem;">Need an account? <span class="link" id="go-to-signup">Sign Up</span></p>
+            </div>
+        </div>
+
+        <div id="signup-page" class="page">
+            <div class="auth-card">
+                <h1>Create Shop Account</h1><p>Register to start selling.</p>
+                <form id="signup-form">
+                    <p id="signup-error" class="error-message" style="display: none;"></p>
+                    <div class="form-group"><label for="shopName">Shop Name</label><input type="text" id="shopName" required=""></div>
+                    <div class="form-group"><label for="signup-email">Email</label><input type="email" id="signup-email" required=""></div>
+                    <div class="form-group"><label for="signup-password">Password (min. 6 characters)</label><input type="password" id="signup-password" required=""></div>
+                    <div class="form-group"><label for="shopAddress">Shop Address</label><textarea id="shopAddress" rows="2" required=""></textarea></div>
+                    <div class="form-group"><label for="shopMobile">Mobile Number</label><input type="tel" id="shopMobile" required=""></div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">Create Account</button>
+                </form>
+                <p style="text-align: center; margin-top: 1.5rem;">Already have an account? <span class="link" id="go-to-login">Sign In</span></p>
+            </div>
+        </div>
+
+        <div id="dashboard-page" class="page">
+            <div class="dashboard-container">
+                <div class="dashboard-header">
+                    <h1 id="shop-welcome-header">Shop Dashboard</h1>
+                    <button id="logout-button" class="btn btn-logout">Logout</button>
+                </div>
+                <div class="nav-buttons">
+                    <button id="nav-inventory" class="btn active">Inventory</button>
+                    <button id="nav-orders" class="btn">Orders</button>
+                </div>
+                <div id="dashboard-content"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div id="item-modal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header"><h2 id="item-modal-title">Add New Item</h2><button class="btn-close" id="close-item-modal">×</button></div>
+            <form id="item-form">
+                <input type="hidden" id="item-id">
+                <div class="form-group"><label for="itemName">Item Name</label><input type="text" id="itemName" required=""></div>
+                <div class="form-group"><label for="itemDescription">Description</label><textarea id="itemDescription" rows="3"></textarea></div>
+                <div class="form-grid">
+                    <div class="form-group"><label for="itemPrice">Price (₹)</label><input type="number" id="itemPrice" min="0" step="0.01" required=""></div>
+                    <div class="form-group"><label for="itemDiscount">Discount (₹)</label><input type="number" id="itemDiscount" min="0" step="0.01" value="0"></div>
+                </div>
+                 <div class="form-grid">
+                    <div class="form-group"><label for="itemQuantity">Quantity</label><input type="number" id="itemQuantity" min="0" required=""></div>
+                    <div class="form-group"><label for="itemCategory">Category</label><input type="text" id="itemCategory" placeholder="e.g., Electronics, Groceries"></div>
+                </div>
+                 <div class="form-grid">
+                    <div class="form-group"><label for="itemRackNo">Rack No.</label><input type="text" id="itemRackNo"></div>
+                    <div class="form-group"><label for="itemRowNo">Row No.</label><input type="text" id="itemRowNo"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" id="cancel-item-modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Item</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="qr-modal" class="modal-overlay">
+        <div class="modal-content" style="max-width: 350px; text-align: center;">
+            <div class="modal-header"><h2>Item QR Code</h2><button class="btn-close" id="close-qr-modal">×</button></div>
+            <p id="qr-item-name" style="font-weight: 600;"></p>
+            <canvas id="qr-code-canvas" width="250" height="250"></canvas>
+            <p style="font-size: 0.8rem; color: var(--text-light);">Customers can scan this using the 'Scan &amp; Go' feature.</p>
+        </div>
+    </div>
+</div>
+
+<script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/9.22.0/firebase-app.js';
+    import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/9.22.0/firebase-auth.js';
+    import { getFirestore, doc, setDoc, getDoc, collection, addDoc, query, where, onSnapshot, deleteDoc, serverTimestamp, orderBy } from 'https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore.js';
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyA2yF3_AdR-GFhkJudVQn5nMj2tjq7uRsA",
+        authDomain: "dump-money-cfd01.firebaseapp.com",
+        databaseURL: "https://dump-money-cfd01-default-rtdb.asia-southeast1.firebasedatabase.app",
+        projectId: "dump-money-cfd01",
+        storageBucket: "dump-money-cfd01.appspot.com",
+        messagingSenderId: "589708288715",
+        appId: "1:589708288715:web:1031ab4eb2a767bf92314e",
+        measurementId: "G-8JPWPL06C0"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    let currentShop = null;
+    let inventoryUnsubscribe = null;
+    let ordersUnsubscribe = null;
+    let inventory = [];
+
+    const pages = document.querySelectorAll('.page');
+    const showPage = (pageId) => pages.forEach(p => p.classList.toggle('active', p.id === pageId));
+
+    onAuthStateChanged(auth, async (user) => {
+        try {
+            if (inventoryUnsubscribe) inventoryUnsubscribe();
+            if (ordersUnsubscribe) ordersUnsubscribe();
+            
+            if (user) {
+                const shopDoc = await getDoc(doc(db, 'shops', user.uid));
+                if (shopDoc.exists()) {
+                    currentShop = { uid: user.uid, ...shopDoc.data() };
+                    document.getElementById('shop-welcome-header').textContent = `Welcome, ${currentShop.shopName}!`;
+                    showPage('dashboard-page');
+                    renderInventory();
+                } else {
+                    await signOut(auth); // User exists in Auth but not in 'shops' collection
+                }
+            } else {
+                currentShop = null;
+                showPage('login-page');
+            }
+        } catch (error) {
+            console.error("Critical error during auth state change:", error);
+            if (auth.currentUser) {
+                await signOut(auth).catch(e => console.error("Sign out failed:", e));
+            }
+            showPage('login-page');
+        }
+    });
+
+    // Auth Listeners
+    document.getElementById('go-to-signup').addEventListener('click', () => showPage('signup-page'));
+    document.getElementById('go-to-login').addEventListener('click', () => showPage('login-page'));
+    document.getElementById('logout-button').addEventListener('click', () => signOut(auth));
+
+    document.getElementById('login-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const errorEl = document.getElementById('login-error');
+        errorEl.style.display = 'none';
+        try {
+            await signInWithEmailAndPassword(auth, e.target.email.value, e.target.password.value);
+        } catch (error) {
+            errorEl.textContent = error.message;
+            errorEl.style.display = 'block';
+        }
+    });
+
+    document.getElementById('signup-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const errorEl = document.getElementById('signup-error');
+        errorEl.style.display = 'none';
+        const { shopName, 'signup-email': email, 'signup-password': password, shopAddress, shopMobile } = e.target.elements;
+        try {
+            const userCredential = await createUserWithEmailAndPassword(auth, email.value, password.value);
+            await setDoc(doc(db, 'shops', userCredential.user.uid), {
+                shopName: shopName.value,
+                email: email.value,
+                address: shopAddress.value,
+                mobile: shopMobile.value,
+                createdAt: serverTimestamp()
+            });
+        } catch (error) {
+            errorEl.textContent = error.message;
+            errorEl.style.display = 'block';
+        }
+    });
+
+    // Navigation
+    document.querySelector('.nav-buttons').addEventListener('click', (e) => {
+        if (e.target.tagName === 'BUTTON') {
+            document.querySelectorAll('.nav-buttons .btn').forEach(btn => btn.classList.remove('active'));
+            e.target.classList.add('active');
+            if (e.target.id === 'nav-inventory') renderInventory();
+            else if (e.target.id === 'nav-orders') renderOrders();
+        }
+    });
+    
+    // Inventory Management
+    const renderInventory = () => {
+        if (inventoryUnsubscribe) inventoryUnsubscribe();
+        
+        const contentEl = document.getElementById('dashboard-content');
+        contentEl.innerHTML = `
+            <div class="page-subheader">
+                <h2>Manage Inventory</h2>
+                <button id="add-item-btn" class="btn btn-primary">Add New Item</button>
+            </div>
+            <div class="card">
+                <div class="table-controls">
+                    <input type="text" id="inventory-search" class="search-input" placeholder="Search by item name...">
+                </div>
+                <div style="max-height: 60vh; overflow-y: auto;">
+                    <table>
+                        <thead><tr><th>Name</th><th>Price</th><th>Discount</th><th>Quantity</th><th>Actions</th></tr></thead>
+                        <tbody id="inventory-table-body"></tbody>
+                    </table>
+                </div>
+            </div>`;
+            
+        const q = query(collection(db, 'stock'), where('shopId', '==', currentShop.uid), orderBy('createdAt', 'desc'));
+        inventoryUnsubscribe = onSnapshot(q, (snapshot) => {
+            inventory = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+            displayInventory(inventory);
+        }, (error) => {
+            console.error("Inventory listener failed:", error);
+            const tableBody = document.getElementById('inventory-table-body');
+            if(tableBody) tableBody.innerHTML = '<tr><td colspan="5" style="text-align: center; color: var(--danger-color);">Error loading inventory.</td></tr>';
+        });
+
+        document.getElementById('add-item-btn').addEventListener('click', openItemModal);
+        document.getElementById('inventory-search').addEventListener('input', (e) => {
+            const searchTerm = e.target.value.toLowerCase();
+            const filtered = inventory.filter(item => item.name.toLowerCase().includes(searchTerm));
+            displayInventory(filtered);
+        });
+    };
+
+    const displayInventory = (items) => {
+        const tableBody = document.getElementById('inventory-table-body');
+        if (!tableBody) return;
+        if (items.length === 0) {
+            tableBody.innerHTML = '<tr><td colspan="5" style="text-align: center; padding: 2rem;">No items in inventory. Add one to get started!</td></tr>';
+            return;
+        }
+        tableBody.innerHTML = items.map(item => `
+            <tr>
+                <td>${item.name}</td>
+                <td>₹${item.price.toFixed(2)}</td>
+                <td>₹${(item.discount || 0).toFixed(2)}</td>
+                <td>${item.quantity}</td>
+                <td style="display: flex; gap: 0.5rem;">
+                    <button class="btn btn-secondary" data-action="qr" data-id="${item.id}" style="padding: 0.25rem 0.5rem; font-size: 0.8rem;">QR</button>
+                    <button class="btn btn-secondary" data-action="edit" data-id="${item.id}" style="padding: 0.25rem 0.5rem; font-size: 0.8rem;">Edit</button>
+                    <button class="btn btn-danger" data-action="delete" data-id="${item.id}" style="padding: 0.25rem 0.5rem; font-size: 0.8rem;">Del</button>
+                </td>
+            </tr>
+        `).join('');
+    };
+
+    document.getElementById('dashboard-content').addEventListener('click', (e) => {
+        const button = e.target.closest('button[data-action]');
+        if (!button) return;
+
+        const { action, id } = button.dataset;
+        if (action === 'edit') {
+            const item = inventory.find(i => i.id === id);
+            openItemModal(item);
+        } else if (action === 'delete') {
+            if (confirm('Are you sure you want to delete this item?')) {
+                deleteDoc(doc(db, 'stock', id));
+            }
+        } else if (action === 'qr') {
+            const item = inventory.find(i => i.id === id);
+            openQrModal(item);
+        }
+    });
+
+    // Item Modal
+    const itemModal = document.getElementById('item-modal');
+    const openItemModal = (item = null) => {
+        const form = document.getElementById('item-form');
+        form.reset();
+        if (item) {
+            document.getElementById('item-modal-title').textContent = 'Edit Item';
+            document.getElementById('item-id').value = item.id;
+            document.getElementById('itemName').value = item.name;
+            document.getElementById('itemDescription').value = item.description || '';
+            document.getElementById('itemPrice').value = item.price;
+            document.getElementById('itemDiscount').value = item.discount || 0;
+            document.getElementById('itemQuantity').value = item.quantity;
+            document.getElementById('itemCategory').value = item.category || '';
+            document.getElementById('itemRackNo').value = item.rackNo || '';
+            document.getElementById('itemRowNo').value = item.rowNo || '';
+        } else {
+            document.getElementById('item-modal-title').textContent = 'Add New Item';
+        }
+        itemModal.style.display = 'flex';
+    };
+
+    const closeItemModal = () => itemModal.style.display = 'none';
+    document.getElementById('close-item-modal').addEventListener('click', closeItemModal);
+    document.getElementById('cancel-item-modal').addEventListener('click', closeItemModal);
+
+    document.getElementById('item-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const itemId = document.getElementById('item-id').value;
+        const itemData = {
+            name: document.getElementById('itemName').value,
+            description: document.getElementById('itemDescription').value,
+            price: parseFloat(document.getElementById('itemPrice').value),
+            discount: parseFloat(document.getElementById('itemDiscount').value),
+            quantity: parseInt(document.getElementById('itemQuantity').value),
+            category: document.getElementById('itemCategory').value,
+            rackNo: document.getElementById('itemRackNo').value,
+            rowNo: document.getElementById('itemRowNo').value,
+            shopId: currentShop.uid,
+            shopName: currentShop.shopName,
+        };
+
+        try {
+            if (itemId) {
+                await setDoc(doc(db, 'stock', itemId), itemData, { merge: true });
+            } else {
+                await addDoc(collection(db, 'stock'), { ...itemData, createdAt: serverTimestamp() });
+            }
+            closeItemModal();
+        } catch (error) {
+            alert('Error saving item: ' + error.message);
+        }
+    });
+
+    // QR Code Modal
+    const qrModal = document.getElementById('qr-modal');
+    const openQrModal = (item) => {
+        document.getElementById('qr-item-name').textContent = item.name;
+        const canvas = document.getElementById('qr-code-canvas');
+        QRCode.toCanvas(canvas, item.id, { width: 250 }, (error) => {
+            if (error) console.error(error);
+        });
+        qrModal.style.display = 'flex';
+    };
+    const closeQrModal = () => qrModal.style.display = 'none';
+    document.getElementById('close-qr-modal').addEventListener('click', closeQrModal);
+
+    // Order Management
+    const renderOrders = () => {
+        if (ordersUnsubscribe) ordersUnsubscribe();
+
+        const contentEl = document.getElementById('dashboard-content');
+        contentEl.innerHTML = `
+            <div class="page-subheader"><h2>Recent Orders</h2></div>
+            <div class="card">
+                <div style="max-height: 60vh; overflow-y: auto;">
+                    <table>
+                        <thead><tr><th>Order ID</th><th>Customer</th><th>Total</th><th>Status</th><th>Date</th></tr></thead>
+                        <tbody id="orders-table-body"></tbody>
+                    </table>
+                </div>
+            </div>`;
+        
+        const q = query(collection(db, 'orders'), where('shopId', '==', currentShop.uid), orderBy('createdAt', 'desc'));
+        ordersUnsubscribe = onSnapshot(q, (snapshot) => {
+            const orders = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+            displayOrders(orders);
+        }, (error) => {
+             console.error("Orders listener failed:", error);
+            const tableBody = document.getElementById('orders-table-body');
+            if(tableBody) tableBody.innerHTML = '<tr><td colspan="5" style="text-align: center; color: var(--danger-color);">Error loading orders.</td></tr>';
+        });
+    };
+
+    const displayOrders = (orders) => {
+        const tableBody = document.getElementById('orders-table-body');
+        if (!tableBody) return;
+        if (orders.length === 0) {
+            tableBody.innerHTML = '<tr><td colspan="5" style="text-align: center; padding: 2rem;">No orders found.</td></tr>';
+            return;
+        }
+        tableBody.innerHTML = orders.map(order => `
+            <tr>
+                <td>${order.id.substring(0, 8)}...</td>
+                <td>${order.customerName}</td>
+                <td>₹${order.total.toFixed(2)}</td>
+                <td>${order.status}</td>
+                <td>${new Date(order.createdAt.seconds * 1000).toLocaleDateString()}</td>
+            </tr>
+        `).join('');
+    };
+
+</script>
+
+<script src="./script.js"></script></body></html>
